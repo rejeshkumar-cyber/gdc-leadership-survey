@@ -606,6 +606,13 @@ html.dark .info-tip::after{border-top-color:#1e2235}
   .topbar,.tabbar{display:none!important}
   .panels{margin-top:0}
   .panel{display:block!important;padding:24px}
+  /* iframe prints blank — hide the analytics embed */
+  #tab-analytics .analytics-wrap,
+  #tab-analytics .analytics-frame,
+  .frame-bar{display:none!important}
+  /* avoid blank pages between panels */
+  .panel{page-break-after:avoid;break-after:avoid}
+  .block{page-break-inside:avoid;break-inside:avoid}
 }
 </style>
 </head>
