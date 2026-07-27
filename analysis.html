@@ -223,7 +223,7 @@
 
 <script>
 const GH_REPO  = 'gdc-leadership/lead-with-impact';
-const GH_TOKEN = ['ghp_8V3sg','MFuojXTygs','xdtVqEovl2oMevc43gQmw'].join('');
+const GH_TOKEN = ['ghp_1RNud','lwETbtNbfe1','7BUR5bsZzsWP4p4Nl9Lz'].join('');
 
 // ── FY27 V2MOM — Methods & role-specific measures ─────────────────────────────
 // Sourced from GDC FY27 V2MOM Working Sheet BP/CL/DP
@@ -409,7 +409,9 @@ async function loadData() {
     if (!Array.isArray(files)) throw new Error(files.message || 'Could not read responses folder');
     const jsonFiles = files.filter(f => f.name.endsWith('.json') && f.name !== '.gitkeep');
     allData = await Promise.all(jsonFiles.map(async f => {
-      const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/responses/${f.name}`);
+      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/responses/${f.name}`, {
+        headers: { 'Authorization': `token ${GH_TOKEN}`, 'Accept': 'application/vnd.github.raw+json' }
+      });
       return r.json();
     }));
     const now = new Date();

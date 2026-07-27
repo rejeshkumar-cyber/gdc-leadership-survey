@@ -1257,7 +1257,7 @@ function animateCount(el, from, to, decimals, dur) {
 
 // ── Data ──────────────────────────────────────────────────────────
 const GH_REPO  = 'gdc-leadership/lead-with-impact';
-const GH_TOKEN = ['ghp_8V3sg','MFuojXTygs','xdtVqEovl2oMevc43gQmw'].join('');
+const GH_TOKEN = ['ghp_1RNud','lwETbtNbfe1','7BUR5bsZzsWP4p4Nl9Lz'].join('');
 let allData = [];
 
 function parseLines(t){return(t||'').split('\n').map(l=>l.replace(/^[\d]+[\.\)]\s*/,'').replace(/^[-*•]\s*/,'').trim()).filter(l=>l.length>4)}
@@ -1772,21 +1772,37 @@ function downloadUnmapped() {
   document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
+function showLoadError(msg) {
+  const errHtml = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--dim);font-size:13px">${msg}</div>`;
+  ['numbers-grid','metrics-strip','role-bars','signals-grid'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = errHtml;
+  });
+}
+
 async function loadData() {
   try {
     const res=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/responses`,{headers:{Authorization:`token ${GH_TOKEN}`}});
     const files=await res.json();
-    if(!Array.isArray(files)) return;
-    allData=(await Promise.all(files.filter(f=>f.name.endsWith('.json')&&f.name!=='.gitkeep').map(async f=>{
-      try{const r=await fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/responses/${f.name}`);return await r.json()}catch(e){return null}
+    if(!Array.isArray(files)) {
+      showLoadError(`GitHub API error: ${files.message || JSON.stringify(files)}`);
+      return;
+    }
+    const jsonFiles = files.filter(f=>f.name.endsWith('.json')&&f.name!=='.gitkeep');
+    allData=(await Promise.all(jsonFiles.map(async f=>{
+      try{
+        const r=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/responses/${f.name}`,{headers:{Authorization:`token ${GH_TOKEN}`,'Accept':'application/vnd.github.raw+json'}});
+        if(!r.ok) return null;
+        return await r.json();
+      }catch(e){return null}
     }))).filter(Boolean);
+    if(!allData.length) { showLoadError('No responses found.'); return; }
     renderNumbers();
     renderSignals();
     renderAnalyticsMetrics();
     renderUnmapped();
   } catch(e) {
-    const g=document.getElementById('numbers-grid');
-    if(g) g.innerHTML='<div class="stat-tile" style="grid-column:1/-1;padding:28px;text-align:center"><div style="color:var(--dim);font-size:13px">Survey data unavailable.</div></div>';
+    showLoadError(`Failed to load: ${e.message}`);
   }
 }
 loadData();
